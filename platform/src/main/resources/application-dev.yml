@@ -28,4 +28,4 @@ identity:
   app-id: "${IDENTITY_APP_ID:social-local}"
   # Local browser login through web devServer proxy.
   # For mobile QR testing, replace 127.0.0.1 with your computer LAN IP.
-  callback-url: "${IDENTITY_CALLBACK_URL:http://localhost:8082/api/identity/callback}"
+  callback-url: "${IDENTITY_CALLBACK_URL:http://localhost:8053/api/identity/callback}"

@@ -103,7 +103,7 @@ npm run serve
 
 4.启动uniapp-h5
 将uniapp目录导入HBuilderX,点击菜单"运行"->"开发环境-h5"
-访问 http://localhost:5173
+访问 http://localhost:8053
 
 
 #### 加入交流群

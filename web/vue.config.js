@@ -4,7 +4,7 @@ const { ElementPlusResolver } = require('unplugin-vue-components/resolvers')
 
 module.exports = {
 	devServer: {
-		port: 8082,
+		port: 8053,
 		client: {
 			overlay: {
 				errors: true,
