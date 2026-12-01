@@ -21,7 +21,7 @@ import localForage from 'localforage';
  * 
  * */
 
-let cacheChats = [];
+let cacheChats = null;
 
 export default defineStore('chatStore', {
 	state: () => {
@@ -35,10 +35,9 @@ export default defineStore('chatStore', {
 	},
 	actions: {
 		initChats(chatsData) {
-			this.chats = [];
+			this.chats = chatsData.chats || [];
 			this.privateMsgMaxId = chatsData.privateMsgMaxId || 0;
 			this.groupMsgMaxId = chatsData.groupMsgMaxId || 0;
-			cacheChats = chatsData.chats || [];
 		},
 		openChat(chatInfo) {
 			let chats = this.findChats()
@@ -323,8 +322,9 @@ export default defineStore('chatStore', {
 				this.saveToStorage()
 			}
 		},
-		setLoading(loading) {
-			this.loading = loading;
+		beginOfflineSync() {
+			cacheChats = [...this.chats];
+			this.loading = true;
 		},
 		setDnd(chatInfo, isDnd) {
 			let chat = this.findChat(chatInfo);
@@ -356,7 +356,7 @@ export default defineStore('chatStore', {
 			 * 由于部分浏览器不支持websql或indexdb，只能使用localstorage，而localstorage大小只有10m,可能会导致缓存空间溢出
 			 * 解决办法:针对只能使用localstorage的浏览器，最多保留1w条消息,每个会话最多保留1000条消息
 			 */
-			if (localForage.driver().includes("localStorage")) {
+			if (localForage.driver() === localForage.LOCALSTORAGE) {
 				this.fliterMessage(chats, 10000, 1000)
 			}
 			// 记录热数据索引位置
@@ -370,6 +370,7 @@ export default defineStore('chatStore', {
 			this.chats = chats;
 			// 清空缓存
 			cacheChats = null;
+			this.loading = false;
 			// 持久化消息
 			this.saveToStorage(true);
 		},

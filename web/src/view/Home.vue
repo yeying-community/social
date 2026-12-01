@@ -207,7 +207,7 @@ export default {
 			this.userStore.clear();
 		},
 		pullOfflineMessage() {
-			this.chatStore.setLoading(true);
+			this.chatStore.beginOfflineSync();
 			const promises = [];
 			promises.push(this.pullPrivateOfflineMessage(this.chatStore.privateMsgMaxId));
 			promises.push(this.pullGroupOfflineMessage(this.chatStore.groupMsgMaxId));
@@ -221,8 +221,6 @@ export default {
 				// 清空缓冲区
 				this.privateMessagesBuffer = [];
 				this.groupMessagesBuffer = [];
-				// 关闭加载离线标记
-				this.chatStore.setLoading(false);
 				// 刷新会话
 				this.chatStore.refreshChats();
 			}).catch((e) => {
