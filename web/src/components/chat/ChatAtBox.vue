@@ -1,7 +1,7 @@
 <template>
 	<el-scrollbar v-show="show && showMembers.length" ref="scrollBox" class="chat-at-box"
 		:style="{ 'left': pos.x + 'px', 'top': pos.y - 300 + 'px' }">
-		<div v-for="(member, idx) in showMembers" :key="member.id">
+		<div v-for="(member, idx) in showMembers" :key="member.userId">
 			<chat-group-member :member="member" :height="40" :active='activeIdx == idx'
 				@click="onSelectMember(member)"></chat-group-member>
 		</div>
@@ -40,7 +40,7 @@ export default {
 	},
 	methods: {
 		init() {
-			this.$refs.scrollBox.wrap.scrollTop = 0;
+			this.$refs.scrollBox?.setScrollTop(0);
 			this.showMembers = [];
 			let userId = this.userStore.userInfo.id;
 			let name = "全体成员";
@@ -88,17 +88,14 @@ export default {
 			this.close();
 		},
 		scrollToActive() {
-			if (this.activeIdx * 40 - this.$refs.scrollBox.wrap.clientHeight > this.$refs.scrollBox.wrap.scrollTop) {
-				this.$refs.scrollBox.wrap.scrollTop += 140;
-				if (this.$refs.scrollBox.wrap.scrollTop > this.$refs.scrollBox.wrap.scrollHeight) {
-					this.$refs.scrollBox.wrap.scrollTop = this.$refs.scrollBox.wrap.scrollHeight
-				}
-			}
-			if (this.activeIdx * 40 < this.$refs.scrollBox.wrap.scrollTop) {
-				this.$refs.scrollBox.wrap.scrollTop -= 140;
-				if (this.$refs.scrollBox.wrap.scrollTop < 0) {
-					this.$refs.scrollBox.wrap.scrollTop = 0;
-				}
+			const scrollBox = this.$refs.scrollBox;
+			const wrap = scrollBox?.wrapRef;
+			if (!wrap) return;
+			const rowTop = this.activeIdx * 40;
+			if (rowTop < wrap.scrollTop) {
+				scrollBox.setScrollTop(rowTop);
+			} else if (rowTop + 40 > wrap.scrollTop + wrap.clientHeight) {
+				scrollBox.setScrollTop(rowTop + 40 - wrap.clientHeight);
 			}
 		},
 		onSelectMember(member) {

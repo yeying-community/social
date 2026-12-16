@@ -30,6 +30,8 @@ public class FileInfo {
      */
     private String filePath;
 
+    private String warehouseKey;
+
     /**
      * 压缩文件存储路径
      */

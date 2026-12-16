@@ -10,16 +10,6 @@ spring:
       port: 6379
       password: "${REDIS_PASSWORD:YourStrongPassword123!}"
 
-minio:
-  endpoint: http://127.0.0.1:9000 #内网地址
-  domain: http://127.0.0.1:9000  #外网访问地址
-  accessKey: "${MINIO_ACCESS_KEY:minio}"
-  secretKey: "${MINIO_SECRET_KEY:08abc206-460e-4a1e-83f9-b8613502f263}"
-  bucketName: yeying-social
-  imagePath: image
-  filePath: file
-  videoPath: video
-  expireIn: 180 # 文件过期时间,单位:天
 
 identity:
   # Local Node identity service.

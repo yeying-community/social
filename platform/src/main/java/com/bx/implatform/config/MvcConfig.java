@@ -21,7 +21,7 @@ public class MvcConfig implements WebMvcConfigurer {
     public void addInterceptors(InterceptorRegistry registry) {
         registry.addInterceptor(xssInterceptor).addPathPatterns("/**").excludePathPatterns("/error");
         registry.addInterceptor(authInterceptor).addPathPatterns("/**")
-            .excludePathPatterns("/error", "/login", "/logout", "/register", "/refreshToken","/*/upload", "/swagger/**", "/v3/api-docs/**",
+            .excludePathPatterns("/error", "/login", "/logout", "/register", "/refreshToken","/*/upload", "/media/content", "/swagger/**", "/v3/api-docs/**",
                 "/identity/login/session", "/identity/login/status", "/identity/callback",
                 "/identity/login/session", "/identity/login/verify",
                 "/swagger-resources/**", "/swagger-ui.html", "/swagger-ui/**", "/doc.html");

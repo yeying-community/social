@@ -23,7 +23,11 @@ package_strip_build_files "$PACKAGE_DIR"
 [[ ! -d "$PACKAGE_ROOT_DIR/tests" ]] || cp -R "$PACKAGE_ROOT_DIR/tests" "$PACKAGE_DIR/tests"
 mkdir -p "$PACKAGE_DIR/config"
 cat > "$PACKAGE_DIR/config/runtime.env.template" <<'ENV_TEMPLATE'
-# Runtime JVM configuration; set only deployment-specific values.
+# Runtime configuration for scripts/starter.sh.
+# Warehouse S3 attachment storage (dedicated credential for /services/social/attachments)
+# export SOCIAL_PUBLIC_API_URL=https://social.yeying.pub/api
+# export SOCIAL_WAREHOUSE_ACCESS_KEY=
+# export SOCIAL_WAREHOUSE_SECRET_KEY=
 # JAVA_BIN=java
 # JAVA_OPTS=-Xms512m\ -Xmx1024m
 ENV_TEMPLATE

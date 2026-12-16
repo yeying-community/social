@@ -81,7 +81,7 @@ https://www.yuque.com/u1475064/imk5n2/qtezcg32q1d0dr29#SbvXq
 - 安装mysql:8.0,账号密码分别为root/root,创建名为yeying_social的数据库（表结构由 Flyway 启动时自动迁移）
   - 迁移脚本位置：common/src/main/resources/db/migration
 - 安装redis:6.2
-- 安装minio:RELEASE.2024-xx,使用默认账号、密码、端口
+- 在 Warehouse 创建 Social 专用附件目录并配置目录级 S3 凭证，见[部署说明](docs/production-deployment.md#warehouse-attachments)。
 
 2.启动后端服务（数据库迁移归属 platform）
 ```

@@ -48,3 +48,13 @@ identity:
   callback-url:
   scopes: identity.basic,identity.username,identity.email,identity.wallet
   session-ttl-seconds: 300
+
+warehouse:
+  endpoint: ${SOCIAL_WAREHOUSE_ENDPOINT:https://s3.tidukongjian.com}
+  region: ${SOCIAL_WAREHOUSE_REGION:us-east-1}
+  bucket: ${SOCIAL_WAREHOUSE_BUCKET:services}
+  prefix: ${SOCIAL_WAREHOUSE_PREFIX:social/attachments}
+  access-key: ${SOCIAL_WAREHOUSE_ACCESS_KEY:}
+  secret-key: ${SOCIAL_WAREHOUSE_SECRET_KEY:}
+  public-api-url: ${SOCIAL_PUBLIC_API_URL:}
+  expire-in: 180

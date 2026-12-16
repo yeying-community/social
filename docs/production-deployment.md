@@ -58,7 +58,7 @@ social-service-vX.Y.Z-<commit>/
   tests/
 ```
 
-`scripts/starter.sh` starts only the backend Java services. It does not start MySQL, Redis, MinIO, Nginx, or any frontend static file server.
+`scripts/starter.sh` starts only the backend Java services. It does not start MySQL, Redis, Warehouse, Nginx, or any frontend static file server.
 
 Runtime logs are kept under `logs/`. The startup script writes process stdout/stderr to `logs/<service>.out.log`; services with an external `logback.xml` write application rolling logs to `logs/<service>.log`.
 
@@ -173,12 +173,15 @@ jwt:
   refreshToken:
     secret: <production-refresh-token-secret>
 
-minio:
-  endpoint: http://<minio-internal-host>:9000
-  domain: https://<public-domain>/file
-  accessKey: <minio-access-key>
-  secretKey: <minio-secret-key>
-  bucketName: yeying-social
+warehouse:
+  endpoint: https://s3.tidukongjian.com
+  region: us-east-1
+  bucket: services
+  prefix: social/attachments
+  access-key: ${SOCIAL_WAREHOUSE_ACCESS_KEY}
+  secret-key: ${SOCIAL_WAREHOUSE_SECRET_KEY}
+  public-api-url: https://social.example.com/api
+  expire-in: 180
 
 identity:
   node-base-url: https://<identity-node-domain>
@@ -327,7 +330,7 @@ A typical production path mapping is:
 /rtc   -> rtc:8890
 /web3  -> web3-identity:8901
 /im    -> server WebSocket port 8878
-/file  -> MinIO public domain or file serving endpoint
+/api/media/content?id=<object-key> -> platform (reads from Warehouse)
 ```
 
 The frontend variables and reverse proxy rules must agree. For example, if `VUE_APP_WS_URL` is `wss://social.yeying.pub/im`, the production proxy must support WebSocket upgrade on `/im`.
@@ -373,3 +376,11 @@ If the page opens but API requests fail, check `web/.env.production` at build ti
 If WebSocket login fails, check that `/im` supports WebSocket upgrade and that `server` uses the same JWT access token secret as `platform`.
 
 If passport or wallet login fails in production, check `passport.node-base-url`, `passport.app-id`, `passport.callback-url`, `web3.auth.expectedDomain`, and `web3.ucan.audience`.
+
+### Warehouse attachments
+
+In Warehouse, create a dedicated S3 credential scoped to `/services/social/attachments` with read, create and delete permissions. Configure the matching bucket and key prefix on Social. Set `warehouse.public-api-url` to the external Social API base (e.g. `https://social.yeying.pub/api`). The Java AWS SDK signs path-style requests using Signature V4. Keep the directory stable across releases. Set the credentials in protected deployment configuration or export `SOCIAL_WAREHOUSE_ACCESS_KEY` and `SOCIAL_WAREHOUSE_SECRET_KEY` in `config/runtime.env`. Never use a package publisher or backup credential.
+
+The Social API streams reads for a single unguessable object ID. Anyone with that attachment link can read it. The client receives no Warehouse credentials. File and image uploads, including thumbnails, use the same directory. Platform startup makes no storage calls.
+
+During rollout, keep the former file URLs readable for historical messages. The migration adds a nullable Warehouse key to the file index; only newly stored objects participate in Warehouse deduplication and expiry. Verify an upload, a thumbnail and a download through the public Social domain before retiring legacy storage.

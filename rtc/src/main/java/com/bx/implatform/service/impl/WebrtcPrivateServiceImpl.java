@@ -1,5 +1,6 @@
 package com.bx.implatform.service.impl;
 
+import com.alibaba.fastjson.JSONObject;
 import com.bx.imclient.IMClient;
 import com.bx.imcommon.model.IMPrivateMessage;
 import com.bx.imcommon.model.IMUserInfo;
@@ -270,11 +271,14 @@ public class WebrtcPrivateServiceImpl implements WebrtcPrivateService {
 
     private WebrtcPrivateSession getWebrtcSession(Long userId, Long uid) {
         String key = getWebRtcSessionKey(userId, uid);
-        WebrtcPrivateSession webrtcSession = (WebrtcPrivateSession)redisTemplate.opsForValue().get(key);
-        if (webrtcSession == null) {
+        Object storedSession = redisTemplate.opsForValue().get(key);
+        if (storedSession == null) {
             throw new GlobalException("通话已结束");
         }
-        return webrtcSession;
+        if (storedSession instanceof JSONObject json) {
+            return json.toJavaObject(WebrtcPrivateSession.class);
+        }
+        return (WebrtcPrivateSession) storedSession;
     }
 
     private void removeWebrtcSession(Long userId, Long uid) {
