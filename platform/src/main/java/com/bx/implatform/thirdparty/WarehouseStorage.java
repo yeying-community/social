@@ -83,6 +83,29 @@ public class WarehouseStorage {
         return key;
     }
 
+    // The database can outlive an object or point to a previous storage deployment.
+    public boolean canReuse(String key, String url, String thumbnail) throws IOException {
+        if (key == null || !OBJECT_KEY.matcher(key).matches() || !publicUrl(key).equals(url)) return false;
+        if (!exists(key)) return false;
+        if (thumbnail == null || thumbnail.equals(url)) return true;
+        String prefix = publicUrl("");
+        if (!thumbnail.startsWith(prefix)) return false;
+        String thumbKey = thumbnail.substring(prefix.length());
+        return OBJECT_KEY.matcher(thumbKey).matches() && exists(thumbKey);
+    }
+
+    private boolean exists(String key) throws IOException {
+        try {
+            client.headObject(req -> req.bucket(properties.getBucket()).key(objectPath(key)));
+            return true;
+        } catch (S3Exception e) {
+            if (e.statusCode() == 404) return false;
+            throw new IOException("Warehouse S3 attachment check failed", e);
+        } catch (SdkException e) {
+            throw new IOException("Warehouse S3 attachment check failed", e);
+        }
+    }
+
     public void delete(String key) throws IOException {
         String path = objectPath(key);
         try {

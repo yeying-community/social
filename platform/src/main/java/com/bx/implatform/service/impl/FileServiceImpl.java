@@ -148,14 +148,16 @@ public class FileServiceImpl extends ServiceImpl<FileInfoMapper, FileInfo> imple
         }
     }
 
-    private FileInfo reuseFile(String md5, Integer fileType, boolean permanent) {
+    private FileInfo reuseFile(String md5, Integer fileType, boolean permanent) throws IOException {
         LambdaQueryWrapper<FileInfo> wrapper = Wrappers.lambdaQuery();
         wrapper.isNotNull(FileInfo::getWarehouseKey);
         wrapper.eq(FileInfo::getMd5, md5);
         wrapper.eq(FileInfo::getFileType, fileType);
-        wrapper.last("limit 1");
+        // Prefer the replacement upload after a missing object forced a cache miss.
+        wrapper.orderByDesc(FileInfo::getId).last("limit 1");
         FileInfo existing = getOne(wrapper);
-        if (existing == null) return null;
+        if (existing == null || !warehouse.canReuse(existing.getWarehouseKey(), existing.getFilePath(),
+                existing.getCompressedPath())) return null;
         boolean retained = lambdaUpdate().eq(FileInfo::getId, existing.getId())
             .set(FileInfo::getUploadTime, new Date())
             .set(permanent, FileInfo::getIsPermanent, true).update();

@@ -26,6 +26,7 @@ class WarehouseStorageTest {
     private S3Client client;
     private final AtomicInteger calls = new AtomicInteger();
     private volatile boolean allowDelete = true;
+    private volatile boolean allowHead = true;
     private final ConcurrentHashMap<String, byte[]> objects = new ConcurrentHashMap<>();
 
     @BeforeEach
@@ -54,6 +55,10 @@ class WarehouseStorageTest {
                             exchange.sendResponseHeaders(200, bytes.length);
                             exchange.getResponseBody().write(bytes);
                         }
+                    }
+                    case "HEAD" -> {
+                        int status = allowHead ? (objects.containsKey(path) ? 200 : 404) : 403;
+                        exchange.sendResponseHeaders(status, -1);
                     }
                     case "DELETE" -> {
                         int status = allowDelete ? (objects.remove(path) == null ? 404 : 204) : 403;
@@ -95,6 +100,32 @@ class WarehouseStorageTest {
         response = new MockHttpServletResponse();
         storage.read(key, false, null, response);
         assertEquals(404, response.getStatus());
+    }
+
+    @Test
+    void reuseRequiresCurrentStoredObjectsAndUrls(@TempDir Path directory) throws IOException {
+        Path file = Files.writeString(directory.resolve("sample.wav"), "sample");
+        String key = storage.upload("sample.wav", new FileSystemResource(file), Files.size(file));
+        String thumb = storage.upload("thumb.png", new FileSystemResource(file), Files.size(file));
+        String url = storage.publicUrl(key);
+        String preview = storage.publicUrl(thumb);
+        assertTrue(storage.canReuse(key, url, null));
+        assertTrue(storage.canReuse(key, url, url));
+        assertTrue(storage.canReuse(key, url, preview));
+        assertFalse(storage.canReuse(key, "https://previous.example/file", null));
+        assertFalse(storage.canReuse(key, url, "https://other.example/thumb"));
+        storage.delete(thumb);
+        assertFalse(storage.canReuse(key, url, preview));
+        storage.delete(key);
+        assertFalse(storage.canReuse(key, url, null));
+    }
+
+    @Test
+    void accessFailureIsNotTreatedAsMissing() {
+        String key = "0123456789abcdef0123456789abcdef.wav";
+        allowHead = false;
+        assertThrows(IOException.class, () -> storage.canReuse(key, storage.publicUrl(key), null));
+        assertEquals(1, calls.get());
     }
 
     @Test
